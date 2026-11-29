@@ -1,0 +1,16 @@
+[
+  {
+    "run_id": "4972823656",
+    "started_at": "2026-11-29T02:52:13+00:00",
+    "finished_at": "2026-11-29T02:52:21+00:00",
+    "schedule": "all",
+    "baseline_mode": true,
+    "sources_checked": 12,
+    "sources_ok": 12,
+    "sources_failed": 0,
+    "candidates_found": 0,
+    "noise_filtered_out": 0,
+    "verified_updates": 0,
+    "notes": []
+  }
+]

@@ -1,0 +1,52 @@
+# Peru iGaming & Sports Betting Regulatory Radar
+
+Automated daily regulatory monitoring and bilingual (**EN / ES**) compliance dashboard for **Peru's remote gaming and remote sports betting framework** (Ley N.° 31557, Ley N.° 31806, Decreto Supremo N.° 005-2023-MINCETUR, DGJCMT Directivas, Oficios Circulares, and Selective Consumption Tax / ISC rules).
+
+Powered by **GitHub Actions**, **Gemini AI 3-layer anti-false-positive filtering**, and **GitHub Pages** (zero backend required).
+
+## Monitored Official Sources (12)
+
+### Core Legal & Gazette Feed (Daily · 08:00 PET / 13:00 UTC)
+- **Gob.pe — MINCETUR Normas y Documentos Legales** (`gob_mincetur_normas`) — Primary live repository for Resoluciones Ministeriales, Resoluciones Directorales (DGJCMT), Decretos Supremos, and Directivas.
+- **MINCETUR — Juegos Online y Apuestas Deportivas** (`mincetur_igaming_portal`) — Dedicated iGaming microsite (`apuestasdeportivas.mincetur.gob.pe`).
+- **MINCETUR — Comunicados y Oficios Circulares** (`mincetur_oficios_circulares`) — Operational DGJCMT compliance circulars and annexes.
+- **Diario Oficial El Peruano — Normas Legales** (`el_peruano_dgjcmt_search`) — Grounded Google Search sweep targeting `busquedas.elperuano.pe` for binding MINCETUR/DGJCMT gazette publications.
+
+### Registries, Tax (MEF / SUNAT) & Broader Regulatory Sweep (Daily · 08:00 PET)
+- **Authorized Certification Laboratories** (`mincetur_lab_certificacion`)
+- **Licensed Operators — Titulares de Autorización** (`mincetur_titulares_autorizacion`)
+- **Approved Technological Platforms** (`mincetur_plataformas_tecnologicas`)
+- **Approved Game Programs** (`mincetur_programas_juego`)
+- **Linked Service Providers** (`mincetur_proveedores_vinculados`)
+- **Gob.pe — MEF Normas Legales** (`gob_mef_normas`) — Filtered strictly for ISC & gaming tax decrees.
+- **Gob.pe — SUNAT Normas Legales** (`gob_sunat_normas`) — Filtered strictly for ISC reporting & gaming tax resolutions.
+- **Peru iGaming & Congress Bills Sweep** (`peru_igaming_broader_search`) — Grounded search catching draft Supreme Decrees, ISC amendments, and Congress bills.
+
+## Local Setup & Commands
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Run unit tests
+pytest
+
+# Snapshot baseline (indexes current pages without emitting alerts)
+python -m monitor --schedule all --baseline
+
+# Live run (requires GEMINI_API_KEY)
+GEMINI_API_KEY="your-key" python -m monitor --schedule all
+
+# Preview dashboard locally
+python3 -m http.server 8000 --directory docs
+```
+
+## GitHub Actions Secrets
+
+Configure these repository secrets in **Settings → Secrets and variables → Actions**:
+- `GEMINI_API_KEY` — Required for 3-layer AI filtering and El Peruano / cross-agency grounded search.
+- `SMTP_USERNAME` — Optional: Gmail address for email alerts.
+- `SMTP_PASSWORD` — Optional: Gmail App Password for email alerts.
+- `ALERT_EMAIL_TO` — Optional: Recipient email(s), comma-separated.
+- `DASHBOARD_URL` — Live GitHub Pages URL included in email digests.

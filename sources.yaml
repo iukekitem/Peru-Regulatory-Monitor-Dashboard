@@ -1,0 +1,147 @@
+# Peru iGaming & Sports Betting Regulatory Monitoring Sources
+# Schedules:
+#   daily  -> Core MINCETUR / DGJCMT & El Peruano Legal Feed (08:00 PET / 13:00 UTC)
+#   weekly -> Registries, Tax (MEF / SUNAT) & Broader Regulatory Sweeps (also checked daily at 08:00 PET)
+
+sources:
+  # ============================================================================
+  # CORE REGULATORY & GAZETTE FEED (MINCETUR / DGJCMT / EL PERUANO)
+  # ============================================================================
+  - id: gob_mincetur_normas
+    name: "Gob.pe — MINCETUR Normas y Documentos Legales"
+    jurisdiction: "National · MINCETUR"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "daily"
+    type: "portal"
+    url: "https://www.gob.pe/institucion/mincetur/normas-legales"
+    content_selectors:
+      - "main"
+      - "article"
+      - "body"
+    notes: "Primary live repository where MINCETUR publishes Resoluciones Ministeriales, Resoluciones Directorales (DGJCMT), Decretos Supremos, and Directivas for remote gaming and sports betting."
+
+  - id: mincetur_igaming_portal
+    name: "MINCETUR — Juegos Online y Apuestas Deportivas"
+    jurisdiction: "National · MINCETUR"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "daily"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/"
+    content_selectors:
+      - "body"
+    notes: "Dedicated MINCETUR iGaming microsite hosting foundational laws (Ley 31557, Ley 31806, D.S. 005-2023-MINCETUR), technical formats (Formatos), DGJCMT reports, and FAQs."
+
+  - id: mincetur_oficios_circulares
+    name: "MINCETUR — Comunicados y Oficios Circulares"
+    jurisdiction: "National · MINCETUR"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "daily"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/comunicados_online.html"
+    content_selectors:
+      - "body"
+    notes: "Official DGJCMT Oficios Circulares and operational compliance notices for licensed remote gaming and sports betting operators."
+
+  - id: el_peruano_dgjcmt_search
+    name: "Diario Oficial El Peruano — Normas Legales (MINCETUR / DGJCMT)"
+    jurisdiction: "National · El Peruano"
+    agency: "Diario Oficial El Peruano"
+    schedule: "daily"
+    type: "web_search"
+    url: "https://busquedas.elperuano.pe/"
+    search_query: "site:busquedas.elperuano.pe (MINCETUR OR DGJCMT OR \"juegos a distancia\" OR \"apuestas deportivas\" OR \"31557\" OR \"31806\" OR \"005-2023-MINCETUR\" OR \"Impuesto Selectivo al Consumo\" juegos)"
+    notes: "Official Peruvian legal gazette where every Law, Supreme Decree, Ministerial Resolution, and binding DGJCMT Directive takes legal effect."
+
+  # ============================================================================
+  # REGISTRIES, TAX (MEF / SUNAT) & BROADER REGULATORY SWEEPS
+  # ============================================================================
+  - id: mincetur_lab_certificacion
+    name: "MINCETUR — Laboratorios de Certificación Autorizados"
+    jurisdiction: "Registries · DGJCMT"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/registros_online.html"
+    content_selectors:
+      - "body"
+    notes: "Official registry of authorized testing and certification laboratories for remote gaming and sports betting in Peru."
+
+  - id: mincetur_titulares_autorizacion
+    name: "MINCETUR — Titulares de Autorización (Licensed Operators)"
+    jurisdiction: "Registries · DGJCMT"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/Titulares_autorizacion.html"
+    content_selectors:
+      - "body"
+    notes: "Official registry of authorized remote gaming and sports betting operators (Titulares de Autorización de Explotación)."
+
+  - id: mincetur_plataformas_tecnologicas
+    name: "MINCETUR — Plataformas Tecnológicas Aprobadas"
+    jurisdiction: "Registries · DGJCMT"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/Registro_plataformas_tecnologicas.html"
+    content_selectors:
+      - "body"
+    notes: "Official registry of certified and approved remote gaming and sports betting technological platforms."
+
+  - id: mincetur_programas_juego
+    name: "MINCETUR — Programas de Juego Aprobados"
+    jurisdiction: "Registries · DGJCMT"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/Registro_programas_juego.html"
+    content_selectors:
+      - "body"
+    notes: "Official registry of approved online game programs (Programas de Juego)."
+
+  - id: mincetur_proveedores_vinculados
+    name: "MINCETUR — Proveedores de Servicios Vinculados"
+    jurisdiction: "Registries · DGJCMT"
+    agency: "MINCETUR / DGJCMT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://apuestasdeportivas.mincetur.gob.pe/proveedores_online.html"
+    content_selectors:
+      - "body"
+    notes: "Official registry of accredited B2B linked service providers for Peru online gaming."
+
+  - id: gob_mef_normas
+    name: "Gob.pe — MEF Normas Legales (ISC & Gaming Tax)"
+    jurisdiction: "Tax & Fiscal · MEF"
+    agency: "Ministry of Economy and Finance (MEF)"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://www.gob.pe/institucion/mef/normas-legales"
+    content_selectors:
+      - "main"
+      - "article"
+      - "body"
+    notes: "MEF legal norms repository — monitored strictly for Selective Consumption Tax (ISC) and fiscal decrees affecting remote gaming and sports betting."
+
+  - id: gob_sunat_normas
+    name: "Gob.pe — SUNAT Normas Legales (ISC & Reporting)"
+    jurisdiction: "Tax & Fiscal · SUNAT"
+    agency: "SUNAT"
+    schedule: "weekly"
+    type: "portal"
+    url: "https://www.gob.pe/institucion/sunat/normas-legales"
+    content_selectors:
+      - "main"
+      - "article"
+      - "body"
+    notes: "SUNAT legal norms repository — monitored strictly for gaming tax filing, ISC technical rules, and operator tax compliance resolutions."
+
+  - id: peru_igaming_broader_search
+    name: "Peru iGaming, Sports Betting & Congress Bills Sweep"
+    jurisdiction: "National · Cross-Agency"
+    agency: "MINCETUR / MEF / SUNAT / Congreso"
+    schedule: "weekly"
+    type: "web_search"
+    url: "https://www.gob.pe/institucion/mincetur/normas-legales"
+    search_query: "Peru (MINCETUR OR DGJCMT OR SUNAT OR MEF OR Congreso) (\"juegos a distancia\" OR \"apuestas deportivas\" OR \"Ley 31557\" OR \"Ley 31806\" OR \"005-2023-MINCETUR\" OR \"Impuesto Selectivo al Consumo\" apuestas OR \"Resolución Directoral\" DGJCMT OR \"Directiva\" DGJCMT)"
+    notes: "Automated grounded web search across Peruvian government portals and official gazette filings for draft Supreme Decrees, ISC tax amendments, DGJCMT directives, and Congress bills."
