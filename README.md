@@ -42,6 +42,15 @@ GEMINI_API_KEY="your-key" python -m monitor --schedule all
 python3 -m http.server 8000 --directory docs
 ```
 
+## Dashboard KPIs & Estimated Time Saved
+
+The live bilingual (**EN / ES**) dashboard at https://iukekitem.github.io/Peru-Regulatory-Monitor-Dashboard/ tracks:
+- **Verified Updates** & high-impact count
+- **Sources Healthy** across all 12 official portals & sweeps
+- **False Positives Blocked** by the 3-layer AI gate
+- **Last Automated Run** (in `America/Lima` PET)
+- **Est. Time Saved** — dynamically calculated across 7-day-a-week runs as `3 min × sources_checked` (~36 min per full 12-source run) **plus** `10 min × verified_updates` whenever new regulations are detected, summarized in EN/ES, and emailed.
+
 ## GitHub Actions Secrets
 
 Configure these repository secrets in **Settings → Secrets and variables → Actions**:
@@ -50,3 +59,7 @@ Configure these repository secrets in **Settings → Secrets and variables → A
 - `SMTP_PASSWORD` — Optional: Gmail App Password for email alerts.
 - `ALERT_EMAIL_TO` — Optional: Recipient email(s), comma-separated.
 - `DASHBOARD_URL` — Live GitHub Pages URL included in email digests.
+
+---
+
+*Developed by Joao Victor*
