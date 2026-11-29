@@ -9,6 +9,10 @@
       kpiNoise: "False Positives Blocked",
       kpiNoiseMeta: "Filtered by 3-layer AI gate",
       kpiLastRun: "Last Automated Run",
+      kpiHoursSaved: "Est. Time Saved",
+      hoursSavedMeta: (runs) => `${runs} run(s) · 7 days/wk (~35 min/day)`,
+      hoursUnit: "hrs",
+      minsUnit: "min",
       tabUpdates: "Verified Updates",
       tabSources: "Monitored Sources",
       tabRuns: "Run Audit Log",
@@ -45,6 +49,7 @@
       colNoiseBlocked: "Noise Blocked",
       colVerifiedUpdates: "Verified Updates",
       footerText: "Automated Peru Regulatory Monitoring · Powered by GitHub Actions + Gemini AI Filter",
+      footerCredit: "Developed by Joao Victor",
       never: "Never",
       notYetRun: "Not yet run",
       runToInit: "Run workflow to initialize",
@@ -79,6 +84,10 @@
       kpiNoise: "Falsos Positivos Bloqueados",
       kpiNoiseMeta: "Filtrados por IA en 3 capas",
       kpiLastRun: "Última Ejecución",
+      kpiHoursSaved: "Tiempo Ahorrado Est.",
+      hoursSavedMeta: (runs) => `${runs} ejecución(es) · 7 días/sem (~35 min/día)`,
+      hoursUnit: "h",
+      minsUnit: "min",
       tabUpdates: "Actualizaciones Verificadas",
       tabSources: "Fuentes Monitoreadas",
       tabRuns: "Historial de Ejecuciones",
@@ -115,6 +124,7 @@
       colNoiseBlocked: "Ruido Bloqueado",
       colVerifiedUpdates: "Actualizaciones Verificadas",
       footerText: "Monitoreo Regulatorio Automatizado de Perú · GitHub Actions + Filtro IA Gemini",
+      footerCredit: "Desarrollado por Joao Victor",
       never: "Nunca",
       notYetRun: "Aún no ejecutado",
       runToInit: "Ejecute el flujo para inicializar",
@@ -264,6 +274,22 @@
     document.getElementById("kpi-last-schedule").textContent = lastRun
       ? t("scopeLabel")(lastRun.schedule, lastRun.baseline_mode)
       : t("runToInit");
+
+    // Estimate human time saved: ~3 min per source checked (~36 min/full 12-source run) + 10 min per verified update summarized
+    const totalMinutesSaved = state.runs.reduce(
+      (acc, r) => acc + (r.sources_checked || 0) * 3 + (r.verified_updates || 0) * 10,
+      0
+    );
+    const hoursEl = document.getElementById("kpi-hours-saved");
+    const hoursMetaEl = document.getElementById("kpi-hours-meta");
+    if (hoursEl && hoursMetaEl) {
+      if (totalMinutesSaved < 60) {
+        hoursEl.textContent = `${totalMinutesSaved} ${t("minsUnit")}`;
+      } else {
+        hoursEl.textContent = `${(totalMinutesSaved / 60).toFixed(1)} ${t("hoursUnit")}`;
+      }
+      hoursMetaEl.textContent = t("hoursSavedMeta")(state.runs.length);
+    }
 
     document.getElementById("badge-updates").textContent = String(state.updates.length);
     document.getElementById("badge-sources").textContent = String(state.sources.length);
