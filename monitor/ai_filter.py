@@ -91,7 +91,10 @@ class GeminiFilter:
             except Exception as exc:
                 last_exc = exc
                 msg = str(exc)
-                transient = any(code in msg for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED"))
+                transient = any(
+                    code in msg
+                    for code in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "429", "RESOURCE_EXHAUSTED")
+                )
                 if transient and attempt < len(RETRY_BACKOFF_SECONDS):
                     time.sleep(RETRY_BACKOFF_SECONDS[attempt])
                     continue
@@ -206,7 +209,7 @@ STRICT ANTI-FALSE-POSITIVE RULES:
 - Include ONLY items reporting genuine Peruvian regulatory, legal, tax (ISC), or official gazette (El Peruano) developments: MINCETUR / DGJCMT Resoluciones Directorales or Ministeriales, Directivas, Oficios Circulares, Decretos Supremos (or draft decrees), MEF / SUNAT ISC tax rules on remote gaming/sports betting, or Peruvian Congress bills amending Ley 31557 / Ley 31806.
 - Exclude casino promotions, betting tips, match previews, sports odds, affiliate blogs, or unrelated tourism/general news.
 - Use the EXACT `url` from the input item — never invent URLs.
-- If NONE of the RSS items are genuine regulatory updates, return `{"findings": []}`.
+- If NONE of the RSS items are genuine regulatory updates, return `{{"findings": []}}`.
 
 RSS Items to evaluate:
 {json.dumps(rss_items, ensure_ascii=False, indent=2)}
