@@ -42,6 +42,13 @@ GEMINI_API_KEY="your-key" python -m monitor --schedule all
 python3 -m http.server 8000 --directory docs
 ```
 
+## Anti-False-Positive & Free-Tier Efficiency Architecture
+
+- **Layer 1 & 2 (Targeted HTML Extraction & State Diff):** Strips boilerplate/navigation/tracking params and tracks canonical URLs and hashes in `docs/data/state.json`.
+- **Layer 2.5 (Deterministic Multi-Sector Keyword Pre-Filter):** Filters obvious non-gaming notices on multi-sector portals (`Gob.pe` MINCETUR, MEF, SUNAT) before calling Gemini (**0 API calls** for unrelated tourism, trade, or budget items).
+- **Layer 3 (Gemini 3.8 Flash Semantic Gate):** Evaluates only genuinely new gaming/ISC candidates using `gemini-3.8-flash` with `thinking_budget=0` for fast ~1–2s classification and bilingual (**EN / ES**) summaries.
+- **Auto-Baseline RSS Seeding & Pre-Deduplication:** Google News RSS sweeps and fallbacks automatically baseline existing items on first run and deduplicate against `web_search_seen` before invoking Gemini, staying well within the Free Tier 20 requests/day limit.
+
 ## Dashboard KPIs & Estimated Time Saved
 
 The live bilingual (**EN / ES**) dashboard at https://iukekitem.github.io/Peru-Regulatory-Monitor-Dashboard/ tracks:
