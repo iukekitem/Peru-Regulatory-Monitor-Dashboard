@@ -11,13 +11,49 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from monitor.extractor import sha256_short
 from monitor.fetcher import fetch_google_news_rss
 from monitor.models import ExtractedItem, ImpactLevel, SourceConfig
 
 
 MIN_CONFIDENCE_THRESHOLD = 0.75
 DEFAULT_MODEL = "gemini-3.8-flash"
-RETRY_BACKOFF_SECONDS = (2, 5, 10)
+MODEL_FALLBACK_CHAIN = ("gemini-3.8-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+
+# Broad inclusive keyword gate for multi-sector portals (Gob.pe MINCETUR, MEF, SUNAT) and RSS feeds.
+# Anything matching ANY of these terms is sent to Gemini for full semantic verification;
+# obvious non-gaming items (tourism, handicrafts, highways, general budgets) are filtered with 0 API calls.
+PERU_RELEVANCE_KEYWORDS = (
+    "juego",
+    "juegos",
+    "apuesta",
+    "apuestas",
+    "dgjcmt",
+    "casino",
+    "tragamonedas",
+    "31557",
+    "31806",
+    "005-2023",
+    "selectivo al consumo",
+    " isc",
+    "isc ",
+    "juegos a distancia",
+    "deportivas a distancia",
+    "plataforma tecnológica",
+    "plataforma tecnologica",
+    "laboratorio de certificación",
+    "laboratorio de certificacion",
+    "azar",
+    "igaming",
+    "betting",
+)
+
+MULTI_SECTOR_SOURCE_IDS = {"gob_mincetur_normas", "gob_mef_normas", "gob_sunat_normas"}
+
+
+def matches_peru_gaming_keywords(text: str) -> bool:
+    hay = f" {(text or '').lower()} "
+    return any(kw in hay for kw in PERU_RELEVANCE_KEYWORDS)
 
 
 class CandidateVerdict(BaseModel):
@@ -61,6 +97,7 @@ class GeminiFilter:
         self.api_key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
         self.model = model or os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip()
         self._client = None
+        self._exhausted_models: set[str] = set()
 
     @property
     def enabled(self) -> bool:
@@ -77,28 +114,42 @@ class GeminiFilter:
             )
         return self._client
 
+    def _candidate_models(self) -> list[str]:
+        ordered = [self.model] + [m for m in MODEL_FALLBACK_CHAIN if m != self.model]
+        return [m for m in ordered if m not in self._exhausted_models]
+
     def _generate_with_retry(self, contents: str, config):
-        """Call Gemini generate_content with exponential backoff on transient 503/429 spikes."""
+        """Call Gemini with smart model fallback and backoff (never wastes retries on exhausted daily quotas)."""
         client = self._get_client()
+        models = self._candidate_models()
+        if not models:
+            raise RuntimeError("All Gemini free-tier models exhausted daily quota; will resume after quota reset.")
+
         last_exc: Optional[Exception] = None
-        for attempt in range(len(RETRY_BACKOFF_SECONDS) + 1):
-            try:
-                return client.models.generate_content(
-                    model=self.model,
-                    contents=contents,
-                    config=config,
-                )
-            except Exception as exc:
-                last_exc = exc
-                msg = str(exc)
-                transient = any(
-                    code in msg
-                    for code in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "429", "RESOURCE_EXHAUSTED")
-                )
-                if transient and attempt < len(RETRY_BACKOFF_SECONDS):
-                    time.sleep(RETRY_BACKOFF_SECONDS[attempt])
-                    continue
-                raise
+        for model_name in models:
+            for attempt in range(2):
+                try:
+                    return client.models.generate_content(
+                        model=model_name,
+                        contents=contents,
+                        config=config,
+                    )
+                except Exception as exc:
+                    last_exc = exc
+                    msg = str(exc)
+                    # Model retired / not found or daily quota exhausted -> skip this model immediately
+                    if "404" in msg or "NOT_FOUND" in msg or "per day" in msg.lower() or "free_tier_requests" in msg:
+                        self._exhausted_models.add(model_name)
+                        break
+                    # Short RPM or transient 503/504 -> retry once after brief backoff, then try next model
+                    transient = any(
+                        code in msg
+                        for code in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "429", "RESOURCE_EXHAUSTED")
+                    )
+                    if transient and attempt == 0:
+                        time.sleep(3)
+                        continue
+                    break
         raise last_exc  # pragma: no cover
 
     def verify_candidates(
@@ -114,11 +165,38 @@ class GeminiFilter:
         from google.genai import types
 
         all_verdicts: list[CandidateVerdict] = []
+        to_verify: list[ExtractedItem] = []
 
-        for i in range(0, len(candidates), batch_size):
+        # Layer 2.5: Deterministic keyword pre-filter for noisy multi-sector portals (saves Gemini Free Tier quota)
+        if source.id in MULTI_SECTOR_SOURCE_IDS:
+            for c in candidates:
+                combined = f"{c.title} {c.url} {c.doc_id or ''} {c.snippet}"
+                if matches_peru_gaming_keywords(combined):
+                    to_verify.append(c)
+                else:
+                    all_verdicts.append(
+                        CandidateVerdict(
+                            item_key=c.item_key,
+                            is_relevant=False,
+                            confidence=0.95,
+                            category="Noise",
+                            title=c.title,
+                            impact_level="info",
+                            summary_en="Filtered out as non-gaming/non-ISC multi-sector notice.",
+                            summary_es="Filtrado como aviso multisectorial ajeno a juegos a distancia o ISC.",
+                            reason="Deterministic multi-sector keyword pre-filter (0 API calls).",
+                        )
+                    )
+        else:
+            to_verify = list(candidates)
+
+        if not to_verify:
+            return all_verdicts
+
+        for i in range(0, len(to_verify), batch_size):
             if i > 0:
                 time.sleep(1.2)
-            batch = candidates[i : i + batch_size]
+            batch = to_verify[i : i + batch_size]
             payload = [
                 {
                     "item_key": c.item_key,
@@ -178,10 +256,15 @@ Evaluate every item in this JSON array and return one verdict per item_key with 
         self,
         source: SourceConfig,
         lookback_days: int = 14,
-    ) -> list[WebSearchFinding]:
-        """Fetch free Google News RSS items for Peru iGaming/gazette queries and filter via Gemini."""
-        if not self.enabled or not source.search_query:
-            return []
+        seen_keys: Optional[set[str]] = None,
+    ) -> tuple[list[WebSearchFinding], list[str]]:
+        """Fetch free Google News RSS items, pre-dedup against seen_keys, and filter only unseen items via Gemini.
+
+        Returns (verified_findings, evaluated_keys) so callers can mark ALL evaluated RSS items seen
+        and never waste Gemini quota re-evaluating the same RSS entries on future runs.
+        """
+        if not source.search_query:
+            return ([], [])
 
         rss_items = fetch_google_news_rss(
             query=source.search_query,
@@ -189,10 +272,27 @@ Evaluate every item in this JSON array and return one verdict per item_key with 
             hl="es-419",
             gl="PE",
             ceid="PE:es-419",
-            max_items=15,
+            max_items=12,
         )
         if not rss_items:
-            return []
+            return ([], [])
+
+        seen = seen_keys or set()
+        unseen_items: list[dict[str, str]] = []
+        evaluated_keys: list[str] = []
+
+        for item in rss_items:
+            key = sha256_short(f"{item['url'].lower()}|{item['title'].lower()}")
+            if key in seen:
+                continue
+            evaluated_keys.append(key)
+            combined = f"{item['title']} {item.get('snippet', '')}"
+            if matches_peru_gaming_keywords(combined):
+                unseen_items.append(item)
+
+        # If there are 0 unseen relevant RSS items, skip Gemini completely (0 API calls!)
+        if not unseen_items or not self.enabled:
+            return ([], evaluated_keys)
 
         from google.genai import types
 
@@ -212,7 +312,7 @@ STRICT ANTI-FALSE-POSITIVE RULES:
 - If NONE of the RSS items are genuine regulatory updates, return `{{"findings": []}}`.
 
 RSS Items to evaluate:
-{json.dumps(rss_items, ensure_ascii=False, indent=2)}
+{json.dumps(unseen_items, ensure_ascii=False, indent=2)}
 """
 
         response = self._generate_with_retry(
@@ -225,11 +325,12 @@ RSS Items to evaluate:
         )
 
         parsed = WebSearchFindingBatch.model_validate_json(response.text)
-        return [
+        findings = [
             f
             for f in parsed.findings
             if f.confidence >= MIN_CONFIDENCE_THRESHOLD and f.url.startswith("http")
         ]
+        return (findings, evaluated_keys)
 
 
 def _extract_json_array(text: str) -> Optional[str]:
