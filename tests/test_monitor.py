@@ -304,6 +304,9 @@ sources:
         encoding="utf-8",
     )
     data_dir = tmp_path / "data"
+    seed_store = StateStore(data_dir)
+    seed_store.mark_web_search_url_seen("mincetur_blocked", "initial-seed")
+    seed_store.save()
     fake_finding = WebSearchFinding(
         jurisdiction="National · MINCETUR",
         agency="MINCETUR / DGJCMT",
