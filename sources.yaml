@@ -49,8 +49,8 @@ sources:
     schedule: "daily"
     type: "web_search"
     url: "https://busquedas.elperuano.pe/"
-    search_query: "site:busquedas.elperuano.pe (MINCETUR OR DGJCMT OR \"juegos a distancia\" OR \"apuestas deportivas\" OR \"31557\" OR \"31806\" OR \"005-2023-MINCETUR\" OR \"Impuesto Selectivo al Consumo\" juegos)"
-    notes: "Official Peruvian legal gazette where every Law, Supreme Decree, Ministerial Resolution, and binding DGJCMT Directive takes legal effect."
+    search_query: "(\"El Peruano\" OR elperuano.pe) (MINCETUR OR DGJCMT OR \"juegos a distancia\" OR \"apuestas deportivas\" OR \"Ley 31557\" OR \"Impuesto Selectivo al Consumo\")"
+    notes: "Google News RSS sweep tracking Diario Oficial El Peruano legal gazette filings for MINCETUR, DGJCMT, Supreme Decrees, and binding Directives."
 
   # ============================================================================
   # REGISTRIES, TAX (MEF / SUNAT) & BROADER REGULATORY SWEEPS
@@ -144,4 +144,4 @@ sources:
     type: "web_search"
     url: "https://www.gob.pe/institucion/mincetur/normas-legales"
     search_query: "Peru (MINCETUR OR DGJCMT OR SUNAT OR MEF OR Congreso) (\"juegos a distancia\" OR \"apuestas deportivas\" OR \"Ley 31557\" OR \"Ley 31806\" OR \"005-2023-MINCETUR\" OR \"Impuesto Selectivo al Consumo\" apuestas OR \"Resolución Directoral\" DGJCMT OR \"Directiva\" DGJCMT)"
-    notes: "Automated grounded web search across Peruvian government portals and official gazette filings for draft Supreme Decrees, ISC tax amendments, DGJCMT directives, and Congress bills."
+    notes: "Automated Google News RSS sweep filtered by Gemini AI across Peruvian government portals and official gazette filings for draft Supreme Decrees, ISC tax amendments, DGJCMT directives, and Congress bills."

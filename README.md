@@ -10,7 +10,7 @@ Powered by **GitHub Actions**, **Gemini AI 3-layer anti-false-positive filtering
 - **Gob.pe — MINCETUR Normas y Documentos Legales** (`gob_mincetur_normas`) — Primary live repository for Resoluciones Ministeriales, Resoluciones Directorales (DGJCMT), Decretos Supremos, and Directivas.
 - **MINCETUR — Juegos Online y Apuestas Deportivas** (`mincetur_igaming_portal`) — Dedicated iGaming microsite (`apuestasdeportivas.mincetur.gob.pe`).
 - **MINCETUR — Comunicados y Oficios Circulares** (`mincetur_oficios_circulares`) — Operational DGJCMT compliance circulars and annexes.
-- **Diario Oficial El Peruano — Normas Legales** (`el_peruano_dgjcmt_search`) — Grounded Google Search sweep targeting `busquedas.elperuano.pe` for binding MINCETUR/DGJCMT gazette publications.
+- **Diario Oficial El Peruano — Normas Legales** (`el_peruano_dgjcmt_search`) — Free Google News RSS sweep filtered by Gemini AI targeting Diario Oficial El Peruano filings for MINCETUR/DGJCMT.
 
 ### Registries, Tax (MEF / SUNAT) & Broader Regulatory Sweep (Daily · 08:00 PET)
 - **Authorized Certification Laboratories** (`mincetur_lab_certificacion`)
@@ -20,7 +20,7 @@ Powered by **GitHub Actions**, **Gemini AI 3-layer anti-false-positive filtering
 - **Linked Service Providers** (`mincetur_proveedores_vinculados`)
 - **Gob.pe — MEF Normas Legales** (`gob_mef_normas`) — Filtered strictly for ISC & gaming tax decrees.
 - **Gob.pe — SUNAT Normas Legales** (`gob_sunat_normas`) — Filtered strictly for ISC reporting & gaming tax resolutions.
-- **Peru iGaming & Congress Bills Sweep** (`peru_igaming_broader_search`) — Grounded search catching draft Supreme Decrees, ISC amendments, and Congress bills.
+- **Peru iGaming & Congress Bills Sweep** (`peru_igaming_broader_search`) — Free Google News RSS sweep filtered by Gemini AI catching draft Supreme Decrees, ISC amendments, and Congress bills.
 
 ## Local Setup & Commands
 
@@ -54,7 +54,7 @@ The live bilingual (**EN / ES**) dashboard at https://iukekitem.github.io/Peru-R
 ## GitHub Actions Secrets
 
 Configure these repository secrets in **Settings → Secrets and variables → Actions**:
-- `GEMINI_API_KEY` — Required for 3-layer AI filtering and El Peruano / cross-agency grounded search.
+- `GEMINI_API_KEY` — Required for 3-layer AI filtering (`gemini-3.8-flash`) of portal diffs and Google News RSS sweeps.
 - `SMTP_USERNAME` — Optional: Gmail address for email alerts.
 - `SMTP_PASSWORD` — Optional: Gmail App Password for email alerts.
 - `ALERT_EMAIL_TO` — Optional: Recipient email(s), comma-separated.
