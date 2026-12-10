@@ -1,5 +1,21 @@
 [
   {
+    "run_id": "6f25a09b74",
+    "started_at": "2026-12-10T04:21:27+00:00",
+    "finished_at": "2026-12-10T04:22:17+00:00",
+    "schedule": "all",
+    "baseline_mode": false,
+    "sources_checked": 12,
+    "sources_ok": 12,
+    "sources_failed": 0,
+    "candidates_found": 6,
+    "noise_filtered_out": 4,
+    "verified_updates": 2,
+    "notes": [
+      "Email digest sent to sr.jk.kleber@gmail.com (2 update(s))."
+    ]
+  },
+  {
     "run_id": "2e9845d03a",
     "started_at": "2026-12-09T00:12:31+00:00",
     "finished_at": "2026-12-09T00:13:06+00:00",

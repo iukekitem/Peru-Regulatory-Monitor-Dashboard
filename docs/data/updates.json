@@ -1,1 +1,40 @@
-[]
+[
+  {
+    "id": "peru_igaming_broader_search-af29a0ea",
+    "detected_at": "2026-12-10T04:21:36+00:00",
+    "source_id": "peru_igaming_broader_search",
+    "source_name": "Peru iGaming, Sports Betting & Congress Bills Sweep",
+    "jurisdiction": "Peru",
+    "agency": "MINCETUR / DGJCMT",
+    "schedule": "weekly",
+    "category": "Technical Regulations",
+    "doc_number": null,
+    "title": "Mincetur establece nuevas reglas técnicas para las apuestas deportivas y juegos online - Jornada",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbFVYVlFlMG5yVFF2OGp0RWNLY0YyMm15YzhBNjcxajdTT2FSWjI4YnNPTmgySElMdTUzeDNFaGRyaTdWVV9FdUxjWnlFWnE4dzhteG9yVktaUjNwVTRreFRPRk9SLXJoTjUxMnlwY0VwWnR4ZndxYWk3UXN6MEJEVzQ0MzJDczVCQ1FCQkY4dC1aNXJTTlRITG5lUmFNY085eEFXQVU4bUtTSUZlM1I4?oc=5",
+    "impact_level": "high",
+    "confidence": 0.95,
+    "summary_en": "MINCETUR has established new technical requirements and standards for remote sports betting and online gaming platforms under the Peruvian regulatory framework.",
+    "summary_es": "El Mincetur establece nuevos requisitos y estándares técnicos para las plataformas de apuestas deportivas a distancia y juegos online bajo el marco regulatorio peruano.",
+    "reason": "Reports on technical directives and standard modifications established by MINCETUR/DGJCMT under Ley 31557 / Ley 31806.",
+    "item_key": "search:af29a0ea88912935"
+  },
+  {
+    "id": "peru_igaming_broader_search-b1346632",
+    "detected_at": "2026-12-10T04:21:36+00:00",
+    "source_id": "peru_igaming_broader_search",
+    "source_name": "Peru iGaming, Sports Betting & Congress Bills Sweep",
+    "jurisdiction": "Peru",
+    "agency": "MEF / SUNAT",
+    "schedule": "weekly",
+    "category": "Tax Regulation / ISC",
+    "doc_number": null,
+    "title": "Casas de apuestas online tendrán nuevas reglas para aplicar el impuesto selectivo al consumo en Perú - La República",
+    "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQQS0ycXp4ZVB6OG9iM2JjeGFYUWVZZDlwc1hIUFRJMWFnbEhaWG9vWXBQYVdRbVZKdjFKaS1zVmpWUVZZNnpLX2ctb0RGQlE4S2NDWkhxbHNIYTVPSE1zRlpDc3lNb1daTWlSa1YzLUgzMWtEZkNUUFFFcEx6N1N4ckVOWElMNFlEMkpPbTd2NG9JREl6NTRtR2d4WjM2YjdpQTV2WHNfQTFIUlBSY1N2TWozd1VLQjFXRHg5ZzFJdDZYQjQ4ODV4dUpDakhqbDFBR1dRcXJCeDl5QlNEd3ktaEhLdUdSeUNNekUzV9IB8gFBVV95cUxQZENlNVBZbzYwTlFEZHlTaHNJaXJ2SDM5Vk5xbjhVc0VNR0R1ajFIVEo1ZE95SW5lUDVZdE9HYkxjOTRwaDJGX2lkelZ6RUVwc0Fsa2NkR3dvay1uUXY5cEhtVno5RzNIYllyeGdwTlRyclI2SXlwa0dYd3FPQURFZ3d1M3F4bmRFSG9NNnFHU0hXVUYtYThCWGdDZjNwZXdQbElIRU1iUWUxNWJiaVJTbjFwZnRnSXpUVjdUbEdvWk9TRkZ2SGI3Qlota0oyRGg4NnBRc1FHMkFvVVFyS0xZRG9Nb2RiOUZkQXlzNHZBQnBDUQ?oc=5",
+    "impact_level": "high",
+    "confidence": 0.95,
+    "summary_en": "Reports on new regulatory guidelines and tax criteria for applying the Selective Consumption Tax (ISC) to remote sports betting and online gaming operations in Peru.",
+    "summary_es": "Informa sobre nuevas directrices y reglas tributarias para la aplicación del Impuesto Selectivo al Consumo (ISC) a las apuestas deportivas a distancia y juegos por internet en Perú.",
+    "reason": "Directly impacts tax compliance (ISC) obligations for licensed remote gaming and sports betting operators in Peru.",
+    "item_key": "search:b13466320ea3b391"
+  }
+]
