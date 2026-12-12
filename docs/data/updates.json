@@ -1,5 +1,24 @@
 [
   {
+    "id": "peru_igaming_broader_search-85dbe032",
+    "detected_at": "2026-12-12T06:39:27+00:00",
+    "source_id": "peru_igaming_broader_search",
+    "source_name": "Peru iGaming, Sports Betting & Congress Bills Sweep",
+    "jurisdiction": "Peru",
+    "agency": "SUNAT / MEF",
+    "schedule": "weekly",
+    "category": "Taxation",
+    "doc_number": null,
+    "title": "Perú: nuevas reglas para el impuesto del 1% a cada apuesta online - soloazar.com",
+    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPRF9YOVlqTWZHZ2gyLURxNkJNQURabWZSMnpBbG03U3l0dE90MkFCZzBkZUdvMno1elB4OXZDbTYwZE12ZDc5T2FDdkIxdkpjeHFOWl9uekpxZTJzV1BLUlpBYkNiRl9LVlNILTY3TVVBeDdCdjVkQlZYQzVWclRCWTNaYjNGZjg5ZW1MQXhPR0FTRlZmVG5RamRzcjRmWXVfbEFqRXlpNXNaaG1nVmR5enFsYw?oc=5",
+    "impact_level": "high",
+    "confidence": 0.9,
+    "summary_en": "Reports on the implementation of new regulatory and tax rules regarding the 1% selective consumption tax (ISC) applicable to online betting transactions in Peru.",
+    "summary_es": "Informa sobre la implementación de nuevas disposiciones tributarias y regulatorias relativas al impuesto selectivo al consumo (ISC) del 1% aplicable a las apuestas en línea en el Perú.",
+    "reason": "Directly reports on Peruvian tax regulations (ISC 1% tax on online bets) governing remote gaming and sports betting, falling squarely within MEF/SUNAT legal developments.",
+    "item_key": "search:85dbe0323779f217"
+  },
+  {
     "id": "peru_igaming_broader_search-af29a0ea",
     "detected_at": "2026-12-10T04:21:36+00:00",
     "source_id": "peru_igaming_broader_search",
