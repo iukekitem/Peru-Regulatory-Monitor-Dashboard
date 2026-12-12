@@ -12,13 +12,26 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 from monitor.extractor import sha256_short
-from monitor.fetcher import fetch_google_news_rss
+from monitor.fetcher import fetch_google_news_rss, fetch_pdf_text
 from monitor.models import ExtractedItem, ImpactLevel, SourceConfig
 
 
 MIN_CONFIDENCE_THRESHOLD = 0.75
 DEFAULT_MODEL = "gemini-3.8-flash"
-MODEL_FALLBACK_CHAIN = ("gemini-3.8-flash",)
+MODEL_FALLBACK_CHAIN = ("gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite")
+
+STANDARD_CATEGORIES = (
+    "Resolución Directoral",
+    "Resolución Ministerial",
+    "Decreto Supremo",
+    "Proyecto de Decreto Supremo",
+    "Directiva",
+    "Oficio Circular",
+    "ISC / Tax Rule",
+    "Registry Update",
+    "Internal / Admin Notice",
+    "Official Notice",
+)
 
 # Broad inclusive keyword gate for multi-sector portals (Gob.pe MINCETUR, MEF, SUNAT) and RSS feeds.
 # Anything matching ANY of these terms is sent to Gemini for full semantic verification;
@@ -66,6 +79,11 @@ class CandidateVerdict(BaseModel):
     impact_level: ImpactLevel = "medium"
     summary_en: str
     summary_es: str
+    deadlines_en: Optional[str] = None
+    deadlines_es: Optional[str] = None
+    key_takeaways_en: list[str] = Field(default_factory=list)
+    key_takeaways_es: list[str] = Field(default_factory=list)
+    pdf_parsed: bool = False
     reason: str
 
 
@@ -76,7 +94,7 @@ class CandidateVerdictBatch(BaseModel):
 class WebSearchFinding(BaseModel):
     jurisdiction: str
     agency: str
-    category: str = "Official Gazette"
+    category: str = "Official Notice"
     doc_number: Optional[str] = None
     title: str
     url: str
@@ -85,6 +103,10 @@ class WebSearchFinding(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     summary_en: str
     summary_es: str
+    deadlines_en: Optional[str] = None
+    deadlines_es: Optional[str] = None
+    key_takeaways_en: list[str] = Field(default_factory=list)
+    key_takeaways_es: list[str] = Field(default_factory=list)
     reason: str
 
 
@@ -126,8 +148,9 @@ class GeminiFilter:
             raise RuntimeError("All Gemini free-tier models exhausted daily quota; will resume after quota reset.")
 
         last_exc: Optional[Exception] = None
+        backoff_seconds = (2, 6)
         for model_name in models:
-            for attempt in range(2):
+            for attempt in range(len(backoff_seconds) + 1):
                 try:
                     return client.models.generate_content(
                         model=model_name,
@@ -141,13 +164,13 @@ class GeminiFilter:
                     if "404" in msg or "NOT_FOUND" in msg or "per day" in msg.lower() or "free_tier_requests" in msg:
                         self._exhausted_models.add(model_name)
                         break
-                    # Short RPM or transient 503/504 -> retry once after brief backoff, then try next model
+                    # Short RPM or transient 503/504 -> retry with exponential backoff, then try next model
                     transient = any(
                         code in msg
                         for code in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "429", "RESOURCE_EXHAUSTED")
                     )
-                    if transient and attempt == 0:
-                        time.sleep(3)
+                    if transient and attempt < len(backoff_seconds):
+                        time.sleep(backoff_seconds[attempt])
                         continue
                     break
         raise last_exc  # pragma: no cover
@@ -197,8 +220,13 @@ class GeminiFilter:
             if i > 0:
                 time.sleep(1.2)
             batch = to_verify[i : i + batch_size]
-            payload = [
-                {
+            pdf_parsed_keys: set[str] = set()
+            payload = []
+            for c in batch:
+                pdf_excerpt = fetch_pdf_text(c.url) if ".pdf" in c.url.lower() else None
+                if pdf_excerpt:
+                    pdf_parsed_keys.add(c.item_key)
+                entry = {
                     "item_key": c.item_key,
                     "kind": c.kind,
                     "title": c.title,
@@ -207,9 +235,11 @@ class GeminiFilter:
                     "date_hint": c.date_hint,
                     "snippet": c.snippet[:400],
                 }
-                for c in batch
-            ]
+                if pdf_excerpt:
+                    entry["pdf_excerpt"] = pdf_excerpt
+                payload.append(entry)
 
+            categories_str = ", ".join(STANDARD_CATEGORIES)
             prompt = f"""You are a senior Peruvian iGaming and sports betting regulatory compliance analyst.
 Review the newly detected items from the following monitored source and decide for EACH item whether it is a GENUINE regulatory, legal, technical, tax (ISC), or registry update relevant to remote gaming (juegos a distancia), remote sports betting (apuestas deportivas a distancia), DGJCMT oversight, or Ley N° 31557 / Ley N° 31806 / D.S. N° 005-2023-MINCETUR in Peru.
 
@@ -225,14 +255,19 @@ STRICT ANTI-FALSE-POSITIVE RULES:
    - Navigation menus, institutional "about us" / FAQ / contact / accessibility pages, login links, or social media links.
    - Layout/UI changes, cookie notices, footer timestamps, or generic homepage banners without substantive regulatory content.
    - On multi-sector portals (especially Gob.pe MINCETUR, MEF, and SUNAT), mark is_relevant = FALSE for unrelated sectors such as tourism, hotels, handicrafts (artesanía), foreign trade/exports (comercio exterior), personnel appointments unrelated to DGJCMT, general public budgets, customs, or taxes unrelated to remote gaming / sports betting / Impuesto Selectivo al Consumo (ISC) on gaming.
-2. Mark is_relevant = TRUE ONLY for:
+2. Mark is_relevant = TRUE for:
    - New or amended Resoluciones Directorales (DGJCMT), Resoluciones Ministeriales (MINCETUR), Decretos Supremos, Draft Decrees (Proyectos de Decreto Supremo), Directivas, Oficios Circulares, or Laws affecting remote gaming, sports betting, certification labs, platforms, game programs, or operators.
    - Official MEF or SUNAT resolutions/decrees specifically addressing the Selective Consumption Tax (Impuesto Selectivo al Consumo — ISC) or tax reporting for remote gaming and sports betting.
    - Official registry updates on apuestasdeportivas.mincetur.gob.pe (authorized certification labs, licensed operators, approved platforms, game programs, linked service providers).
-3. Impact levels:
-   - "high": Binding new regulation, Resolución Directoral / Ministerial, Decreto Supremo, Directiva, ISC tax rule, or compliance deadline.
+   - Internal DGJCMT administrative notices (e.g., internal governance/privacy committees): keep is_relevant = TRUE so nothing is missed, MUST set category = "Internal / Admin Notice" and impact_level = "info".
+3. Standardized category — MUST be exactly one of: {categories_str}
+4. Impact levels:
+   - "high": Binding operator/supplier/lab regulation, Resolución Directoral / Ministerial, Decreto Supremo, Directiva, ISC tax rule, or hard compliance deadline.
    - "medium": Draft Supreme Decree / public consultation, Oficio Circular, technical format update, or significant registry update.
-   - "info": Notable official announcement, FAQ update, or non-breaking informational notice.
+   - "info": Internal agency administrative notice, FAQ update, or non-breaking informational notice.
+5. Deadlines & Key Takeaways (especially when pdf_excerpt is provided):
+   - deadlines_en / deadlines_es: Extract any concrete effective date, compliance deadline, or submission window (or null if none stated).
+   - key_takeaways_en / key_takeaways_es: 2-3 concise, concrete bullet points summarizing obligations, scope, or technical requirements (empty list if noise).
 
 Evaluate every item in this JSON array and return one verdict per item_key with BOTH English (summary_en) and Spanish (summary_es) compliance summaries:
 {json.dumps(payload, ensure_ascii=False, indent=2)}
@@ -249,6 +284,9 @@ Evaluate every item in this JSON array and return one verdict per item_key with 
             )
 
             parsed = CandidateVerdictBatch.model_validate_json(response.text)
+            for v in parsed.verdicts:
+                if v.item_key in pdf_parsed_keys:
+                    v.pdf_parsed = True
             all_verdicts.extend(parsed.verdicts)
 
         return all_verdicts

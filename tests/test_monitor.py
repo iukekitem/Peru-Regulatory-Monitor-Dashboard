@@ -263,6 +263,9 @@ def test_email_notifier_skips_when_empty_and_sends_html_digest(monkeypatch):
         confidence=0.97,
         summary_en="Approves technical platform rules for ISC on remote gaming.",
         summary_es="Aprueba reglas técnicas de plataforma para el ISC en juegos a distancia.",
+        deadlines_en="Effective February 1, 2027",
+        key_takeaways_en=["Mandatory ISC reporting API", "Lab certification required"],
+        pdf_parsed=True,
         reason="Official DGJCMT resolution.",
         item_key="link:https://www.gob.pe/institucion/mincetur/normas-legales/8850999-8855-2026-mincetur-vmt-dgjcmt",
     )
@@ -273,8 +276,12 @@ def test_email_notifier_skips_when_empty_and_sends_html_digest(monkeypatch):
         recipients=["compliance@company.com"],
         dashboard_url="https://iukekitem.github.io/Peru-Regulatory-Monitor-Dashboard/",
     )
-    assert "[Peru Regulatory Radar] 1 New Core MINCETUR / El Peruano" in email_msg["Subject"]
-    assert "8855-2026-MINCETUR/VMT/DGJCMT" in email_msg.get_body(preferencelist=("html",)).get_content()
+    assert "[HIGH IMPACT · 1] [Peru Regulatory Radar] 1 New iGaming / Sports Betting" in email_msg["Subject"]
+    html_body = email_msg.get_body(preferencelist=("html",)).get_content()
+    assert "8855-2026-MINCETUR/VMT/DGJCMT" in html_body
+    assert "Effective February 1, 2027" in html_body
+    assert "Mandatory ISC reporting API" in html_body
+    assert "PDF Verified" in html_body
 
     monkeypatch.setenv("SMTP_USERNAME", "alerts@gmail.com")
     monkeypatch.setenv("SMTP_PASSWORD", "app-pass-1234")
@@ -282,7 +289,8 @@ def test_email_notifier_skips_when_empty_and_sends_html_digest(monkeypatch):
     with patch("monitor.notifier.smtplib.SMTP") as mock_smtp:
         ok, status_msg = send_email_digest([sample], schedule="daily")
         assert ok is True
-        assert "compliance@company.com" in status_msg
+        assert "1 recipient(s)" in status_msg
+        assert "compliance@company.com" not in status_msg
         assert mock_smtp.return_value.__enter__.return_value.send_message.called
 
 
@@ -342,3 +350,36 @@ sources:
         assert rec.sources_failed == 0
         assert rec.verified_updates == 1
         assert mock_email.call_count == 1
+        feed_xml = (tmp_path / "feed.xml").read_text(encoding="utf-8")
+        assert '<rss version="2.0">' in feed_xml
+        assert "Oficio Circular 012-2026" in feed_xml
+
+
+def test_health_warning_detection_for_failures_and_stalls():
+    from monitor.cli import _detect_health_warnings
+    from monitor.models import RunRecord
+
+    stalled_now = RunRecord(
+        run_id="r2",
+        started_at="2026-12-12T13:00:00+00:00",
+        finished_at="2026-12-12T13:01:00+00:00",
+        schedule="all",
+        sources_checked=12,
+        sources_ok=9,
+        sources_failed=3,
+        candidates_found=4,
+        noise_filtered_out=0,
+        verified_updates=0,
+    )
+    prior_stalled = [
+        {
+            "baseline_mode": False,
+            "candidates_found": 4,
+            "verified_updates": 0,
+            "noise_filtered_out": 0,
+        }
+    ]
+    reasons = _detect_health_warnings(stalled_now, prior_stalled)
+    assert len(reasons) == 2
+    assert any("3 of 12" in r for r in reasons)
+    assert any("stalled" in r for r in reasons)

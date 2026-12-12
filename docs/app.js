@@ -74,6 +74,9 @@
       modeBaseline: "Baseline",
       modeLive: "Live Monitor",
       noRunsYet: "No runs recorded yet.",
+      pdfVerified: "PDF Verified",
+      deadlineLabel: "Compliance Deadline:",
+      takeawaysLabel: "Key Takeaways:",
     },
     es: {
       appTitle: "Radar Regulatorio de Juegos Online y Apuestas Deportivas — Perú",
@@ -149,6 +152,9 @@
       modeBaseline: "Línea Base",
       modeLive: "Monitor Activo",
       noRunsYet: "Aún no hay ejecuciones registradas.",
+      pdfVerified: "PDF Verificado",
+      deadlineLabel: "Plazo / Vigencia:",
+      takeawaysLabel: "Puntos Clave:",
     },
   };
 
@@ -327,8 +333,33 @@
     container.innerHTML = filtered
       .map((u) => {
         const summary = state.lang === "es" ? u.summary_es || u.summary_en : u.summary_en || u.summary_es;
+        const deadline = state.lang === "es" ? u.deadlines_es || u.deadlines_en : u.deadlines_en || u.deadlines_es;
+        const takeaways =
+          state.lang === "es"
+            ? (u.key_takeaways_es && u.key_takeaways_es.length ? u.key_takeaways_es : u.key_takeaways_en) || []
+            : (u.key_takeaways_en && u.key_takeaways_en.length ? u.key_takeaways_en : u.key_takeaways_es) || [];
         const impactText = t("impactBadge")(u.impact_level || "medium");
         const confPct = Math.round((u.confidence || 0) * 100);
+
+        const calloutHtml =
+          deadline || takeaways.length
+            ? `
+          <div class="card-callout">
+            ${
+              deadline
+                ? `<div class="card-callout-deadline"><strong>${escapeHtml(t("deadlineLabel"))}</strong> ${escapeHtml(deadline)}</div>`
+                : ""
+            }
+            ${
+              takeaways.length
+                ? `<div class="card-callout-takeaways"><strong>${escapeHtml(t("takeawaysLabel"))}</strong><ul>${takeaways
+                    .map((item) => `<li>${escapeHtml(item)}</li>`)
+                    .join("")}</ul></div>`
+                : ""
+            }
+          </div>`
+            : "";
+
         return `
         <article class="update-card">
           <div class="card-meta">
@@ -336,11 +367,13 @@
             <span class="badge badge-jurisdiction">${escapeHtml(u.jurisdiction)} · ${escapeHtml(u.agency)}</span>
             ${u.doc_number ? `<span class="badge badge-doc">${escapeHtml(u.doc_number)}</span>` : ""}
             <span class="badge badge-jurisdiction">${escapeHtml(u.category)}</span>
+            ${u.pdf_parsed ? `<span class="badge badge-pdf">${escapeHtml(t("pdfVerified"))}</span>` : ""}
           </div>
           <h2 class="card-title">
             <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(u.title)}</a>
           </h2>
           <p class="card-summary">${escapeHtml(summary)}</p>
+          ${calloutHtml}
           <div class="card-footer">
             <span>${escapeHtml(t("detectedPrefix"))} ${escapeHtml(formatPET(u.detected_at))} PET · ${escapeHtml(t("confidenceLabel"))} ${confPct}% · ${escapeHtml(u.source_name)}</span>
             <a class="link-btn" href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("openOfficial"))}</a>

@@ -73,6 +73,11 @@ class VerifiedUpdate(BaseModel):
     confidence: float = 0.0
     summary_en: str
     summary_es: str
+    deadlines_en: Optional[str] = None
+    deadlines_es: Optional[str] = None
+    key_takeaways_en: list[str] = Field(default_factory=list)
+    key_takeaways_es: list[str] = Field(default_factory=list)
+    pdf_parsed: bool = False
     reason: str = ""
     item_key: str
 
