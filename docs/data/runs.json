@@ -1,5 +1,19 @@
 [
   {
+    "run_id": "dd7d5d9a8d",
+    "started_at": "2026-12-15T10:54:25+00:00",
+    "finished_at": "2026-12-15T10:55:27+00:00",
+    "schedule": "all",
+    "baseline_mode": false,
+    "sources_checked": 12,
+    "sources_ok": 11,
+    "sources_failed": 1,
+    "candidates_found": 20,
+    "noise_filtered_out": 20,
+    "verified_updates": 0,
+    "notes": []
+  },
+  {
     "run_id": "629d9ae385",
     "started_at": "2026-12-14T04:30:16+00:00",
     "finished_at": "2026-12-14T04:30:19+00:00",
