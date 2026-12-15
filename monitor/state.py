@@ -58,7 +58,7 @@ class StateStore:
         feed_path = self.data_dir.parent / "feed.xml"
         rss = ET.Element("rss", version="2.0")
         channel = ET.SubElement(rss, "channel")
-        ET.SubElement(channel, "title").text = "Peru iGaming & Sports Betting Regulatory Radar"
+        ET.SubElement(channel, "title").text = "Peru iGaming, Sports Betting & Landbased Regulatory Radar"
         ET.SubElement(channel, "link").text = dashboard_url
         ET.SubElement(channel, "description").text = (
             "AI-verified Peruvian iGaming, remote sports betting (MINCETUR / DGJCMT), MEF, SUNAT, and El Peruano regulatory updates."

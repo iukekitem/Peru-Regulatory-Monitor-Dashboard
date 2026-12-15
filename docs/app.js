@@ -1,7 +1,7 @@
 (() => {
   const I18N = {
     en: {
-      appTitle: "Peru iGaming & Sports Betting Regulatory Radar",
+      appTitle: "Peru iGaming, Sports Betting & Landbased Regulatory Radar",
       appSubtitle: "Automated Daily MINCETUR, DGJCMT & El Peruano Compliance Monitor (08:00 PET)",
       refreshBtn: "Refresh Data",
       kpiUpdates: "Verified Updates",
@@ -79,7 +79,7 @@
       takeawaysLabel: "Key Takeaways:",
     },
     es: {
-      appTitle: "Radar Regulatorio de Juegos Online y Apuestas Deportivas — Perú",
+      appTitle: "Radar Regulatorio de Juegos Online, Apuestas Deportivas y Presenciales — Perú",
       appSubtitle: "Monitor Diario Automatizado de MINCETUR, DGJCMT y El Peruano (08:00 PET)",
       refreshBtn: "Actualizar Datos",
       kpiUpdates: "Actualizaciones Verificadas",

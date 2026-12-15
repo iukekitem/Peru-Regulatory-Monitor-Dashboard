@@ -121,8 +121,8 @@ def build_email_message(
 ) -> EmailMessage:
     date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     high_count = sum(1 for u in updates if u.impact_level == "high")
-    prefix = f"[HIGH IMPACT · {high_count}] " if high_count else ""
-    subject = f"{prefix}[Peru Regulatory Radar] {len(updates)} New iGaming / Sports Betting Update(s) — {date_str}"
+    high_tag = f" [HIGH IMPACT · {high_count}]" if high_count else ""
+    subject = f"[Regulatory Radar]{high_tag} {len(updates)} New Peru iGaming, Sports Betting & Landbased Update(s) — {date_str}"
 
     grouped: dict[str, list[VerifiedUpdate]] = {lvl: [] for lvl in IMPACT_ORDER}
     for u in updates:
@@ -183,7 +183,7 @@ def build_email_message(
 <html>
 <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f9ff;padding:24px;color:#0f172a;">
   <div style="max-width:660px;margin:0 auto;">
-    <h2 style="margin:0 0 4px 0;font-size:20px;color:#0369a1;">Peru iGaming &amp; Sports Betting Regulatory Radar</h2>
+    <h2 style="margin:0 0 4px 0;font-size:20px;color:#0369a1;">Peru iGaming, Sports Betting &amp; Landbased Regulatory Radar</h2>
     <p style="margin:0 0 20px 0;font-size:13px;color:#64748b;">
       {len(updates)} AI-verified regulatory update(s) detected · Peru Daily Screen ({date_str})
     </p>
@@ -248,7 +248,7 @@ def send_health_warning_email(
         return (False, "Health warning email skipped: SMTP credentials not configured.")
 
     date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    subject = f"[Peru Regulatory Radar · Health Warning] Action Needed — {date_str}"
+    subject = f"[Regulatory Radar · Health Warning] Peru Action Needed — {date_str}"
 
     plain_lines = [
         "Peru iGaming & Sports Betting Regulatory Radar — System Health Warning",

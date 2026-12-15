@@ -276,7 +276,7 @@ def test_email_notifier_skips_when_empty_and_sends_html_digest(monkeypatch):
         recipients=["compliance@company.com"],
         dashboard_url="https://iukekitem.github.io/Peru-Regulatory-Monitor-Dashboard/",
     )
-    assert "[HIGH IMPACT · 1] [Peru Regulatory Radar] 1 New iGaming / Sports Betting" in email_msg["Subject"]
+    assert "[Regulatory Radar] [HIGH IMPACT · 1] 1 New Peru iGaming, Sports Betting & Landbased" in email_msg["Subject"]
     html_body = email_msg.get_body(preferencelist=("html",)).get_content()
     assert "8855-2026-MINCETUR/VMT/DGJCMT" in html_body
     assert "Effective February 1, 2027" in html_body
